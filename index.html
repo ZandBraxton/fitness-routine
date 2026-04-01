@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Routine">
+    <meta name="theme-color" content="#f8f9fa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+    <link rel="manifest" href="manifest.json">
+    <title>Routine</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --bg: #f5f5f4;
+            --card: #ffffff;
+            --text: #1c1917;
+            --text-2: #57534e;
+            --text-3: #a8a29e;
+            --green: #16a34a;
+            --green-soft: #dcfce7;
+            --blue: #2563eb;
+            --blue-soft: #dbeafe;
+            --border: #e7e5e4;
+            --shadow: 0 1px 2px rgba(0,0,0,0.06);
+            --radius: 14px;
+            --safe-b: env(safe-area-inset-bottom, 0px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0c0a09;
+                --card: #1c1917;
+                --text: #fafaf9;
+                --text-2: #a8a29e;
+                --text-3: #57534e;
+                --green: #22c55e;
+                --green-soft: #052e16;
+                --blue: #60a5fa;
+                --blue-soft: #172554;
+                --border: #292524;
+                --shadow: 0 1px 2px rgba(0,0,0,0.3);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ─── Header ─── */
+        .header {
+            padding: 16px 20px 14px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .phase-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--blue);
+            background: var(--blue-soft);
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .phase-title {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        .phase-meta {
+            font-size: 13px;
+            color: var(--text-2);
+        }
+
+        /* ─── Content ─── */
+        .scroll-area {
+            padding: 14px 16px;
+            padding-bottom: calc(160px + var(--safe-b));
+        }
+
+        /* ─── Exercise Card ─── */
+        .exercise {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+        }
+        .ex-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .ex-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--bg);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .ex-body { flex: 1; min-width: 0; }
+        .ex-name {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        .ex-reps {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--blue);
+            margin-top: 2px;
+        }
+        .ex-desc {
+            font-size: 14px;
+            color: var(--text-2);
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        /* ─── Notes ─── */
+        .note {
+            font-size: 14px;
+            color: var(--text-2);
+            padding: 12px 14px;
+            background: var(--card);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            border-left: 3px solid var(--blue);
+            box-shadow: var(--shadow);
+            line-height: 1.5;
+        }
+        .note strong { color: var(--text); }
+        .tip-text {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-3);
+            padding: 8px 20px 0;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* ─── Done Button (fixed) ─── */
+        .bottom-bar {
+            position: fixed;
+            bottom: calc(56px + var(--safe-b));
+            left: 0;
+            right: 0;
+            padding: 12px 16px 12px;
+            background: linear-gradient(to top, var(--bg) 70%, transparent);
+            z-index: 10;
+        }
+        .done-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, opacity 0.15s;
+            background: var(--green);
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .done-btn:active { transform: scale(0.97); opacity: 0.9; }
+        .done-btn.is-done {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        /* ─── Bottom Nav ─── */
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: calc(56px + var(--safe-b));
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            padding-bottom: var(--safe-b);
+            z-index: 20;
+        }
+        .nav-btn {
+            flex: 1;
+            border: none;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--text-3);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+        .nav-btn.active { color: var(--blue); }
+        .nav-btn svg { width: 22px; height: 22px; }
+
+        /* ─── Progress View ─── */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 14px 10px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .stat-val {
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .stat-val.chain-val { color: var(--green); }
+        .stat-lbl {
+            font-size: 11px;
+            color: var(--text-3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* Calendar */
+        .cal-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .cal-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .cal-hdr {
+            font-size: 11px;
+            color: var(--text-3);
+            text-align: center;
+            font-weight: 600;
+            padding-bottom: 4px;
+        }
+        .cal-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-3);
+        }
+        .cal-cell.empty { visibility: hidden; }
+        .cal-cell.done {
+            background: var(--green);
+            color: #fff;
+            font-weight: 700;
+        }
+        .cal-cell.today {
+            box-shadow: inset 0 0 0 2px var(--blue);
+            color: var(--blue);
+            font-weight: 700;
+        }
+        .cal-cell.today.done {
+            background: var(--green);
+            box-shadow: none;
+            color: #fff;
+        }
+        .cal-cell.future { opacity: 0.3; }
+
+        /* Phase card */
+        .phase-info-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .phase-info-card h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .phase-info-card p {
+            font-size: 13px;
+            color: var(--text-2);
+            line-height: 1.5;
+        }
+        .advance-btn {
+            width: 100%;
+            margin-top: 14px;
+            padding: 14px;
+            border: 2px solid var(--blue);
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--blue);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .advance-btn:active { background: var(--blue); color: #fff; }
+
+        /* ─── Modal ─── */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-bg.show { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 28px 24px 22px;
+            max-width: 300px;
+            width: 100%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-bg.show .modal-box { transform: scale(1); }
+        .modal-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--green-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 28px;
+        }
+        .modal-box h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+        .modal-box p { font-size: 15px; color: var(--text-2); line-height: 1.5; margin-bottom: 18px; }
+        .modal-close {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Confirm dialog */
+        .confirm-btns { display: flex; gap: 10px; }
+        .confirm-btns button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-cancel { background: var(--bg); color: var(--text); }
+        .btn-confirm { background: var(--blue); color: #fff; }
+
+        /* Views */
+        .view { display: none; }
+        .view.active { display: block; }
+    </style>
+</head>
+<body>
+
+<div id="view-today" class="view active"></div>
+<div id="view-progress" class="view"></div>
+
+<!-- Done modal -->
+<div id="modal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+        <div class="modal-icon" id="modal-icon">✓</div>
+        <h3 id="modal-title">Done!</h3>
+        <p id="modal-msg"></p>
+        <div id="modal-actions">
+            <button class="modal-close" onclick="closeModal()">Got it</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="nav">
+    <button class="nav-btn active" id="nav-today" onclick="showView('today')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Today
+    </button>
+    <button class="nav-btn" id="nav-progress" onclick="showView('progress')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Progress
+    </button>
+</nav>
+
+<script>
+// ─── Exercise Data ───────────────────────────────────────────────────────────
+
+const PHASES = [
+  {
+    name: "Just Show Up",
+    time: "~5 min", sweat: "None", equipment: "None",
+    desc: "Morning mobility flow — do right after getting out of bed.",
+    tip: "5 minutes is too short to skip. Do it in pajamas. The only goal is showing up.",
+    exercises: [
+      { name: "Cat-Cow", reps: "30s", desc: "On hands and knees, alternate arching and rounding your back. Inhale as you arch (look up), exhale as you round (tuck chin)." },
+      { name: "Neck Rolls", reps: "30s", desc: "Slow, gentle half-circles from one shoulder to the other. Don't roll the head backward — just ear to chest to ear." },
+      { name: "Shoulder Rolls + Overhead Reach", reps: "30s", desc: "Roll shoulders backward 5 times, then reach both arms straight up and hold for a breath. Repeat." },
+      { name: "Standing Forward Fold", reps: "30s", desc: "Stand, hinge at hips, let arms hang toward the ground. Bend your knees as much as you need. Relax your neck." },
+      { name: "Hip Circles", reps: "30s", desc: "Hands on hips, feet shoulder-width apart. Make slow, wide circles with your hips — 5 each direction." },
+      { name: "Chest Opener", reps: "30s", desc: "Clasp hands behind your back, straighten arms, lift hands slightly. Open your chest and gently look upward." },
+      { name: "Seated Spinal Twist", reps: "30s each side", desc: "Sit cross-legged on the floor. Place right hand on left knee, twist gently left. Hold, breathe, then switch." },
+      { name: "Child's Pose", reps: "30s", desc: "Kneel on the floor, sit back on your heels, extend arms forward on the ground. Rest your forehead down. Breathe." },
+    ],
+  },
+  {
+    name: "Build the Base",
+    time: "~10 min", sweat: "Minimal", equipment: "None",
+    desc: "Mobility flow from Phase 1 (5 min), then add these movements.",
+    tip: "Still no-sweat territory. Focus on doing each movement slowly and with control.",
+    prevPhase: true,
+    exercises: [
+      { name: "Wall Push-ups", reps: "2 × 10", desc: "Face a wall, hands flat at chest height, shoulder-width apart. Bend elbows to bring chest toward wall, push back. Keep body straight. Easy on the elbows." },
+      { name: "Bodyweight Squats", reps: "2 × 10", desc: "Feet shoulder-width apart. Sit back and down like sitting in a chair. Go as deep as comfortable. Stand back up. Keep heels on the floor." },
+      { name: "Glute Bridges", reps: "2 × 10", desc: "Lie on your back, knees bent, feet flat on floor hip-width apart. Push hips up toward ceiling, squeeze glutes at the top. Lower slowly." },
+      { name: "Doorframe Chest Stretch", reps: "30s each side", desc: "Stand in a doorway. Place your forearm vertically on the frame at shoulder height. Step forward gently until you feel a stretch across your chest. Switch sides." },
+    ],
+  },
+  {
+    name: "Add Resistance",
+    time: "~15-20 min", sweat: "Light", equipment: "Dumbbells, yoga mat",
+    desc: "Mobility warm-up (3 min), then strength work with dumbbells.",
+    tip: "Rest 30-60 seconds between sets. Keep the weight manageable — form matters more than load.",
+    warmup: "Do Cat-Cow, Neck Rolls, Shoulder Rolls, and Hip Circles from Phase 1 as a 3-minute warm-up.",
+    exercises: [
+      { name: "Goblet Squats", reps: "3 × 10", desc: "Hold one dumbbell vertically at your chest with both hands. Squat down, keeping chest up and back straight. Stand back up." },
+      { name: "Single-Arm Dumbbell Rows", reps: "3 × 10 each side", desc: "Place one hand and knee on a sturdy surface (couch, chair). Row the dumbbell up toward your hip with the other arm. Squeeze your back at the top. Elbow-friendly." },
+      { name: "Dumbbell Romanian Deadlifts", reps: "3 × 10", desc: "Hold dumbbells in front of your thighs. Hinge at the hips, push your butt back, lower the weights along your legs. Feel the hamstring stretch. Keep back flat." },
+      { name: "Overhead Press", reps: "3 × 8", desc: "Hold dumbbells at shoulder height, palms facing forward. Press straight up overhead. Lower slowly. Use lighter weight — monitor your left elbow, skip if it flares." },
+      { name: "Weighted Glute Bridges", reps: "3 × 10", desc: "Same as bodyweight bridges, but rest a dumbbell across your hips. Push up, squeeze glutes at the top, lower with control." },
+      { name: "Band Pull-Aparts", reps: "3 × 15", desc: "Hold a resistance band at chest height with both hands, arms straight. Pull the band apart by squeezing your shoulder blades together. If no band, do doorframe stretches." },
+    ],
+  },
+  {
+    name: "Full Routine",
+    time: "~25-30 min", sweat: "Moderate", equipment: "Dumbbells, mat, bands",
+    desc: "Alternating A/B days for balanced full-body training.",
+    tip: "Rest 45-60 seconds between sets. This phase may produce some sweat — plan timing accordingly.",
+    warmup: "Do Cat-Cow, Neck Rolls, Shoulder Rolls, and Hip Circles from Phase 1 as a 3-minute warm-up.",
+    dayA: {
+      name: "Day A — Lower Body + Core",
+      exercises: [
+        { name: "Goblet Squats", reps: "3 × 12", desc: "Dumbbell at chest. Squat deep with control. Drive through heels to stand." },
+        { name: "Romanian Deadlifts", reps: "3 × 10", desc: "Dumbbells in front of thighs. Hinge at hips, feel the hamstring stretch. Keep back flat." },
+        { name: "Reverse Lunges", reps: "3 × 10 each leg", desc: "Step one foot backward, lower back knee toward the ground. Push off front foot to return. Quiet, controlled, no impact." },
+        { name: "Dead Bugs", reps: "3 × 10 each side", desc: "Lie on your back, arms at ceiling, knees at 90°. Extend opposite arm and leg toward floor without arching back. Alternate." },
+        { name: "Calf Raises", reps: "3 × 15", desc: "Stand flat on the floor or on a step edge. Rise up on your toes, pause at the top, lower slowly." },
+      ],
+    },
+    dayB: {
+      name: "Day B — Upper Body + Mobility",
+      exercises: [
+        { name: "Single-Arm Rows", reps: "3 × 10 each side", desc: "One hand and knee on a sturdy surface. Row the dumbbell up to your hip. Squeeze your back at the top." },
+        { name: "Overhead Press", reps: "3 × 10", desc: "Dumbbells at shoulder height. Press overhead with control. Monitor left elbow — reduce weight or skip if needed." },
+        { name: "Incline Push-ups", reps: "3 × 12", desc: "Hands on a kitchen counter or sturdy surface (higher = easier). Push-up motion with body straight. Much easier on elbows than floor push-ups." },
+        { name: "Band Pull-Aparts", reps: "3 × 15", desc: "Band at chest height, arms straight. Pull apart by squeezing shoulder blades. If no band, do doorframe stretches." },
+        { name: "Full Mobility Flow", reps: "5 min", desc: "Complete Phase 1 flow: Cat-Cow, Neck Rolls, Shoulder Rolls, Forward Fold, Hip Circles, Chest Opener, Spinal Twist, Child's Pose." },
+      ],
+    },
+  },
+];
+
+// ─── State ───────────────────────────────────────────────────────────────────
+
+function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' +
+        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+        String(d.getDate()).padStart(2, '0');
+}
+
+function parseDate(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+function loadState() {
+    try {
+        const s = localStorage.getItem('routine_v1');
+        if (s) return JSON.parse(s);
+    } catch (e) {}
+    return { phase: 0, phaseStarted: todayStr(), completions: [], longestChain: 0 };
+}
+
+function saveState(st) {
+    localStorage.setItem('routine_v1', JSON.stringify(st));
+}
+
+// ─── Chain Logic ─────────────────────────────────────────────────────────────
+
+function calcChain(completions) {
+    if (!completions.length) return 0;
+    const dates = [...new Set(completions)].sort();
+    const objs = dates.map(parseDate);
+    const today = parseDate(todayStr());
+    const last = objs[objs.length - 1];
+    const gapToday = Math.round((today - last) / 86400000);
+    if (gapToday > 2) return 0;
+    let chain = 1;
+    for (let i = objs.length - 1; i > 0; i--) {
+        const gap = Math.round((objs[i] - objs[i - 1]) / 86400000);
+        if (gap <= 2) chain++;
+        else break;
+    }
+    return chain;
+}
+
+function calcLongest(completions) {
+    if (!completions.length) return 0;
+    const dates = [...new Set(completions)].sort();
+    const objs = dates.map(parseDate);
+    let best = 1, cur = 1;
+    for (let i = 1; i < objs.length; i++) {
+        const gap = Math.round((objs[i] - objs[i - 1]) / 86400000);
+        if (gap <= 2) { cur++; best = Math.max(best, cur); }
+        else cur = 1;
+    }
+    return best;
+}
+
+// ─── Rendering ───────────────────────────────────────────────────────────────
+
+function renderToday() {
+    const st = loadState();
+    const phase = PHASES[st.phase];
+    const isDoneToday = st.completions.includes(todayStr());
+    let exercises, dayLabel = '';
+
+    if (phase.dayA) {
+        const phaseCompletions = st.completions.filter(d => d > st.phaseStarted);
+        const isA = phaseCompletions.length % 2 === 0;
+        const day = isA ? phase.dayA : phase.dayB;
+        exercises = day.exercises;
+        dayLabel = day.name;
+    } else {
+        exercises = phase.exercises;
+    }
+
+    let html = '';
+
+    // Header
+    html += `<div class="header">
+        <div class="phase-tag">Phase ${st.phase + 1}</div>
+        <div class="phase-title">${phase.name}</div>
+        <div class="phase-meta">${phase.time} · ${phase.sweat === 'None' ? 'No sweat' : phase.sweat + ' sweat'} · ${phase.equipment}</div>
+    </div>`;
+
+    html += '<div class="scroll-area">';
+
+    // Description
+    html += `<div class="note">${phase.desc}</div>`;
+
+    // Day label for Phase 4
+    if (dayLabel) {
+        html += `<div class="note"><strong>${dayLabel}</strong></div>`;
+    }
+
+    // Previous phase note
+    if (phase.prevPhase) {
+        html += `<div class="note"><strong>First:</strong> Do the Phase 1 mobility flow (5 min)<br><strong>Then:</strong> Add these movements:</div>`;
+    }
+
+    // Warmup note
+    if (phase.warmup) {
+        html += `<div class="note"><strong>Warm-up:</strong> ${phase.warmup}</div>`;
+    }
+
+    // Exercises
+    exercises.forEach((ex, i) => {
+        html += `<div class="exercise">
+            <div class="ex-top">
+                <div class="ex-num">${i + 1}</div>
+                <div class="ex-body">
+                    <div class="ex-name">${ex.name}</div>
+                    <div class="ex-reps">${ex.reps}</div>
+                    <div class="ex-desc">${ex.desc}</div>
+                </div>
+            </div>
+        </div>`;
+    });
+
+    // Tip
+    html += `<div class="tip-text">${phase.tip}</div>`;
+
+    html += '</div>'; // scroll-area
+
+    // Done button
+    html += `<div class="bottom-bar">
+        <button class="done-btn${isDoneToday ? ' is-done' : ''}" onclick="${isDoneToday ? '' : 'markDone()'}" ${isDoneToday ? 'disabled' : ''}>
+            ${isDoneToday ? '✓  Done Today' : 'Mark Done'}
+        </button>
+    </div>`;
+
+    document.getElementById('view-today').innerHTML = html;
+}
+
+function renderProgress() {
+    const st = loadState();
+    const phase = PHASES[st.phase];
+    const chain = calcChain(st.completions);
+    const longest = Math.max(calcLongest(st.completions), st.longestChain || 0);
+    const total = new Set(st.completions).size;
+    const started = parseDate(st.phaseStarted);
+    const today = parseDate(todayStr());
+    const daysInPhase = Math.round((today - started) / 86400000);
+
+    let html = '<div class="header"><div class="phase-title">Progress</div></div>';
+    html += '<div class="scroll-area" style="padding-bottom: calc(80px + var(--safe-b))">';
+
+    // Stats
+    html += `<div class="stats">
+        <div class="stat-box">
+            <div class="stat-val chain-val">${chain}</div>
+            <div class="stat-lbl">Chain</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val">${longest}</div>
+            <div class="stat-lbl">Best</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val">${total}</div>
+            <div class="stat-lbl">Total</div>
+        </div>
+    </div>`;
+
+    // Calendar — current month
+    const completionSet = new Set(st.completions);
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayDate = now.getDate();
+
+    html += `<div class="cal-card">
+        <div class="cal-title">${monthName}</div>
+        <div class="cal-grid">`;
+
+    ['S','M','T','W','T','F','S'].forEach(d => {
+        html += `<div class="cal-hdr">${d}</div>`;
+    });
+
+    for (let i = 0; i < firstDay; i++) {
+        html += '<div class="cal-cell empty"></div>';
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const ds = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const done = completionSet.has(ds);
+        const isToday = d === todayDate;
+        const isFuture = d > todayDate;
+        let cls = 'cal-cell';
+        if (done) cls += ' done';
+        if (isToday) cls += ' today';
+        if (isFuture && !done) cls += ' future';
+        html += `<div class="${cls}">${d}</div>`;
+    }
+
+    html += '</div></div>';
+
+    // Phase info
+    html += `<div class="phase-info-card">
+        <h3>Phase ${st.phase + 1}: ${phase.name}</h3>
+        <p>${phase.time} · Day ${daysInPhase} in this phase</p>`;
+
+    if (st.phase < PHASES.length - 1) {
+        const next = PHASES[st.phase + 1];
+        html += `<p style="margin-top:10px; font-size:12px; color:var(--text-3)">Next: Phase ${st.phase + 2} — ${next.name} (${next.time})</p>`;
+        html += `<button class="advance-btn" onclick="confirmAdvance()">Advance to Next Phase</button>`;
+    } else {
+        html += `<p style="margin-top:8px">Final phase — keep going!</p>`;
+    }
+
+    html += '</div>';
+
+    // Principles
+    html += `<div class="phase-info-card">
+        <h3>Principles</h3>
+        <p>• Start small. 5 minutes counts.<br>
+           • Never miss twice. One skip is life.<br>
+           • Progress by feel, not by calendar.<br>
+           • The best routine is one you actually do.</p>
+    </div>`;
+
+    html += '</div>';
+    document.getElementById('view-progress').innerHTML = html;
+}
+
+// ─── Actions ─────────────────────────────────────────────────────────────────
+
+function markDone() {
+    const st = loadState();
+    const today = todayStr();
+    if (st.completions.includes(today)) return;
+
+    st.completions.push(today);
+    const chain = calcChain(st.completions);
+    st.longestChain = Math.max(calcLongest(st.completions), st.longestChain || 0);
+    saveState(st);
+
+    // Haptic feedback
+    if (navigator.vibrate) navigator.vibrate(30);
+
+    // Show modal
+    let msg;
+    if (chain >= 7) msg = `${chain}-day chain. Solid consistency.`;
+    else if (chain > 1) msg = `${chain}-day chain. Keep it going.`;
+    else msg = "Day 1. It starts here.";
+
+    const total = new Set(st.completions).size;
+    msg += `<br><span style="font-size:13px;color:var(--text-3)">${total} total day${total !== 1 ? 's' : ''} completed</span>`;
+
+    document.getElementById('modal-icon').textContent = '✓';
+    document.getElementById('modal-title').textContent = 'Done!';
+    document.getElementById('modal-msg').innerHTML = msg;
+    document.getElementById('modal-actions').innerHTML = '<button class="modal-close" onclick="closeModal()">See you tomorrow</button>';
+    document.getElementById('modal').classList.add('show');
+
+    renderToday();
+}
+
+function confirmAdvance() {
+    const st = loadState();
+    const next = PHASES[st.phase + 1];
+
+    document.getElementById('modal-icon').textContent = '→';
+    document.getElementById('modal-title').textContent = 'Ready to advance?';
+    document.getElementById('modal-msg').innerHTML = `Phase ${st.phase + 2}: <strong>${next.name}</strong><br>${next.time} · ${next.equipment}`;
+    document.getElementById('modal-actions').innerHTML = `
+        <div class="confirm-btns">
+            <button class="btn-cancel" onclick="closeModal()">Not yet</button>
+            <button class="btn-confirm" onclick="doAdvance()">Let's go</button>
+        </div>`;
+    document.getElementById('modal').classList.add('show');
+}
+
+function doAdvance() {
+    const st = loadState();
+    st.phase++;
+    st.phaseStarted = todayStr();
+    saveState(st);
+    closeModal();
+    renderToday();
+    renderProgress();
+    showView('today');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+}
+
+// ─── Navigation ──────────────────────────────────────────────────────────────
+
+function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+
+    if (name === 'progress') renderProgress();
+    if (name === 'today') renderToday();
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+
+renderToday();
+
+// Register service worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
